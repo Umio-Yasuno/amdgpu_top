@@ -129,6 +129,8 @@ pub fn update_index_by_all_proc<T: AsRef<Path>>(
         if f.read_to_end(&mut buf_name).is_err() { continue };
         let mut name = String::from_utf8_lossy_owned(buf_name.clone());
         name.pop(); // trim '\n'
+        // "�" -> "　"
+        let name = name.replace("\u{FFFD}", "\u{3000}");
         let name = Arc::new(name);
 
         vec_info.push(ProcInfo { pid, name, fds, is_kfd_proc });
