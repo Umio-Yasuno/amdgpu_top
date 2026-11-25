@@ -65,6 +65,7 @@ pub fn run(
         hide_fdinfo,
         ..
     }: UiArgs,
+    tui_default_color: bool,
 ) {
     let is_dark_mode = is_dark_mode == Some(true); // The default theme for TUI is light.
     let title = title.to_string();
@@ -176,7 +177,11 @@ pub fn run(
 
     siv.set_autohide_menu(false);
     siv.set_user_data(toggle_opt.clone());
-    siv.set_theme(if is_dark_mode { dark_mode() } else { light_mode() });
+    if tui_default_color {
+        siv.set_theme(default_color());
+    } else {
+        siv.set_theme(if is_dark_mode { dark_mode() } else { light_mode() });
+    }
 
     {
         if !no_pc {
@@ -199,16 +204,20 @@ pub fn run(
             let mut opt = siv.user_data::<Opt>().unwrap().lock().unwrap();
             opt.high_freq ^= true;
         });
-        siv.add_global_callback('T', |siv| {
-            let is_dark_mode;
-            {
-                let mut opt = siv.user_data::<Opt>().unwrap().lock().unwrap();
-                opt.is_dark_mode ^= true;
-                is_dark_mode = opt.is_dark_mode;
-            }
 
-            siv.set_theme(if is_dark_mode { dark_mode() } else { light_mode() });
-        });
+        if !tui_default_color {
+            siv.add_global_callback('T', |siv| {
+                let is_dark_mode;
+                {
+                    let mut opt = siv.user_data::<Opt>().unwrap().lock().unwrap();
+                    opt.is_dark_mode ^= true;
+                    is_dark_mode = opt.is_dark_mode;
+                }
+
+                siv.set_theme(if is_dark_mode { dark_mode() } else { light_mode() });
+            });
+        }
+
         siv.add_global_callback(Key::Esc, |siv| siv.select_menubar());
     }
 
@@ -348,5 +357,13 @@ fn dark_mode() -> Theme {
                 palette[HighlightText] = palette[View];
                 palette[Highlight] = palette[TitlePrimary];
             }),
+    }
+}
+
+fn default_color() -> Theme {
+    Theme {
+            shadow: false,
+            borders: BorderStyle::Simple,
+            palette: Palette::terminal_default(),
     }
 }

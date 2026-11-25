@@ -12,6 +12,7 @@ pub struct MainOpt {
     pub opt_dump_mode: OptDumpMode,
     pub single_gpu: bool,
     pub no_pc: bool,
+    pub tui_default_color: bool,
     pub is_dark_mode: Option<bool>,
     pub decode_gpu_metrics: Option<String>,
     pub hide_fdinfo: bool,
@@ -33,6 +34,7 @@ impl Default for MainOpt {
             json_iterations: 0,
             single_gpu: false,
             no_pc: false,
+            tui_default_color: false,
             is_dark_mode: None,
             decode_gpu_metrics: None,
             hide_fdinfo: false,
@@ -389,6 +391,9 @@ impl MainOpt {
                 },
                 "--drm-info" | "--drm_info" => {
                     opt.opt_dump_mode = OptDumpMode::DrmInfo;
+                },
+                "--tui-default-color" => {
+                    opt.tui_default_color = true;
                 },
                 "--dark" | "--dark-mode" => {
                     opt.is_dark_mode = Some(true);
