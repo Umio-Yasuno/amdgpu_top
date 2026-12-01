@@ -26,6 +26,13 @@ impl GpuActivity {
     ) -> Self {
         let path = sysfs_path.into();
 
+        // VanGogh APU has different gpu_metrics versions depending on the firmware,
+        // and the correction values for activity also differ.
+        // Therefore, we use the values corrected by the AMDGPU driver.
+        if asic_name == ASIC_NAME::CHIP_VANGOGH {
+            return GpuActivity::get_from_sysfs(path);
+        }
+
         if let Some(metrics) = metrics {
             Self::from_gpu_metrics(metrics)
         } else {
