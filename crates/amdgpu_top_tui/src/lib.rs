@@ -396,7 +396,7 @@ fn custom_color(theme: &mut Theme, tui_custom_color: &str) {
             _ => panic!("Invalid key: {k:?}"),
         };
         // https://docs.rs/cursive/0.21.1/cursive/style/enum.Color.html#method.parse
-        let color = Color::parse(v).expect("Color::parse failed");
+        let Some(color) = Color::parse(v) else { panic!("Color::parse failed: {v:?}") };
 
         theme.palette[valid_k] = color;
     }
