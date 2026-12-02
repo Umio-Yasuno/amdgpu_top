@@ -69,11 +69,16 @@ pub fn dump(device_path: &DevicePath, opt_dump_mode: OptDumpMode) {
 
     info.device_info();
 
-    if let Some(ver) = info
-        .gfx_target_version.clone()
-        .or_else(|| device_path.get_gfx_target_version_from_kfd().map(|v| v.to_string()))
-    {
-        println!("gfx_target_version       : {ver}");
+    if let Some(ref ver) = info.gfx_target_version {
+        println!("gfx_target_version            : {ver}");
+    }
+
+    if let Some(ver) = device_path.get_gfx_target_version_from_kfd() {
+        println!("gfx_target_version (from kfd) : {ver}");
+    }
+
+    if let Some(gpu_id) = device_path.get_kfd_gpu_id() {
+        println!("gpu_id (kfd) : {gpu_id}");
     }
 
     info.gfx_info();

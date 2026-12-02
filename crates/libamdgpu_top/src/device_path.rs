@@ -83,16 +83,38 @@ impl DevicePath {
         }
     }
 
+    fn kfd_drm_render_minor(&self) -> Option<String> {
+        const PRE: &str = "/dev/dri/renderD";
+        const PRE_LEN: usize = PRE.len();
+        let render = self.render.to_str()?;
+        if !render.starts_with(PRE) { return None }
+        let render = render.get(PRE_LEN..)?;
+
+        Some(format!("drm_render_minor {render}"))
+    }
+
+    pub fn get_kfd_gpu_id(&self) -> Option<u32> {
+        let drm_render_minor = self.kfd_drm_render_minor()?;
+        let dirs = fs::read_dir("/sys/class/kfd/kfd/topology/nodes/").ok()?;
+
+        for dir_entry in dirs.flatten() {
+            let node_path = dir_entry.path();
+            let Ok(s) = fs::read_to_string(node_path.join("properties")) else {
+                continue
+            };
+            let mut lines = s.lines();
+
+            if lines.any(|l| l == &drm_render_minor) {
+                let s = fs::read_to_string(node_path.join("gpu_id")).ok()?;
+                return s.trim_end().parse::<u32>().ok();
+            }
+        }
+
+        None
+    }
+
     pub fn get_gfx_target_version_from_kfd(&self) -> Option<GfxTargetVersion> {
-        let drm_render_minor = {
-            const PRE: &str = "/dev/dri/renderD";
-            const PRE_LEN: usize = PRE.len();
-            let render = self.render.to_str()?;
-            if !render.starts_with(PRE) { return None }
-
-            format!("drm_render_minor {}", render.get(PRE_LEN..)?)
-        };
-
+        let drm_render_minor = self.kfd_drm_render_minor()?;
         let dirs = fs::read_dir("/sys/class/kfd/kfd/topology/nodes/").ok()?;
         let mut gfx_target_version = String::new();
 
