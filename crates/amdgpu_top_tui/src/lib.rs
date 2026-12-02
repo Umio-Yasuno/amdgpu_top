@@ -66,6 +66,7 @@ pub fn run(
         ..
     }: UiArgs,
     tui_default_color: bool,
+    tui_custom_color: Option<String>,
 ) {
     let is_dark_mode = is_dark_mode == Some(true); // The default theme for TUI is light.
     let title = title.to_string();
@@ -177,10 +178,17 @@ pub fn run(
 
     siv.set_autohide_menu(false);
     siv.set_user_data(toggle_opt.clone());
+
     if tui_default_color {
         siv.set_theme(default_color());
     } else {
         siv.set_theme(if is_dark_mode { dark_mode() } else { light_mode() });
+    }
+
+    if let Some(ref tui_custom_color) = tui_custom_color {
+        let mut theme = siv.current_theme().clone();
+        custom_color(&mut theme, tui_custom_color);
+        siv.set_theme(theme);
     }
 
     {
@@ -205,7 +213,7 @@ pub fn run(
             opt.high_freq ^= true;
         });
 
-        if !tui_default_color {
+        if !tui_default_color && tui_custom_color.is_none() {
             siv.add_global_callback('T', |siv| {
                 let is_dark_mode;
                 {
@@ -365,5 +373,31 @@ fn default_color() -> Theme {
             shadow: false,
             borders: BorderStyle::Simple,
             palette: Palette::terminal_default(),
+    }
+}
+
+fn custom_color(theme: &mut Theme, tui_custom_color: &str) {
+    use cursive::theme::PaletteColor;
+    use cursive::style::Color;
+
+    let split_s = tui_custom_color.split(",");
+
+    for k_v in split_s {
+        let Some((k, v)) = k_v.split_once('=') else { continue };
+        let valid_k = match k {
+            "bg" => PaletteColor::Background,
+            "view" => PaletteColor::View,
+            "prim" => PaletteColor::Primary,
+            "title" => PaletteColor::TitlePrimary,
+            "hl" => PaletteColor::Highlight,
+            "hl_txt" => PaletteColor::HighlightText,
+            // "hl_inact" => PaletteColor::HighlightInactive,
+            "shadow" => PaletteColor::Shadow,
+            _ => panic!("Invalid key: {k:?}"),
+        };
+        // https://docs.rs/cursive/0.21.1/cursive/style/enum.Color.html#method.parse
+        let color = Color::parse(v).expect("Color::parse failed");
+
+        theme.palette[valid_k] = color;
     }
 }

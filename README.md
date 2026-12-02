@@ -110,6 +110,8 @@ FLAGS:
        Set to the light mode. (TUI/GUI) (env: AGT_LIGHT_THEME_MODE)
    --hide-fdinfo
        Hide fdinfo panel and launch. (TUI) (env: AGT_TUI_HIDE_FDINFO)
+   --tui-default-color
+       Use the default terminal colors. (TUI)
    --gl, --opengl
        Use OpenGL API to the GUI backend.
    --vk, --vulkan
@@ -139,6 +141,14 @@ OPTIONS:
        Output JSON formatted data to FIFO (named pipe) for other application and scripts. (deprecated)
    --decode-gm <Path>, --decode-gpu-metrics <Path>
        Decode the specified gpu_metrics file.
+   --tui-custom-color <String>
+       Set the specified colors to the TUI. (key=value)
+       When this option is enabled, switching between light/dark themes is disabled.
+       See the following URL for the available colors:
+           https://docs.rs/cursive/0.21.1/cursive/style/enum.Color.html#method.parse
+       (keys: bg,view,prim,title,hl,hl_txt,shadow)
+       (e.g.: bg=white,prim=#000,title=#000,hl=light black,hl_txt=dark white,shadow=#FFFFFF)
+       (env: AGT_TUI_CUSTOM_COLOR)
 ```
 
 ### Commands for TUI

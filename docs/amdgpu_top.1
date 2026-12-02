@@ -63,6 +63,35 @@ and scripts.
 \f[B]\(endecode\-gm\f[R] \f[I]\f[CI]<Path>\f[I]\f[R], \f[B]\(endecode\-gpu\-metrics\f[R] \f[I]\f[CI]<Path>\f[I]\f[R]
 Decode the specified gpu_metrics file.
 .TP
+\f[B]\(entui\-custom\-color\f[R] \f[I]\f[CI]<String>\f[I]\f[R]
+Set the specified colors to the TUI.
+(key=value)
+.RS
+When this option is enabled, switching between light/dark themes is
+disabled.
+.PD 0
+.P
+.PD
+See the following URL for the available colors:
+.PD 0
+.P
+.PD
+https://docs.rs/cursive/0.21.1/cursive/style/enum.Color.html#method.parse
+.PD 0
+.P
+.PD
+(keys: bg,view,prim,title,hl,hl_txt,shadow)
+.PD 0
+.P
+.PD
+(e.g.: bg=white,prim=#000,title=#000,hl=light black,hl_txt=dark
+white,shadow=#FFFFFF)
+.PD 0
+.P
+.PD
+(env: AGT_TUI_CUSTOM_COLOR)
+.RE
+.TP
 \f[B]\-\-apu\f[R], \f[B]\-\-select\-apu\f[R]
 Select APU instance.
 .TP
@@ -102,6 +131,10 @@ Set to the light mode.
 \f[B]\-\-hide\-fdinfo\f[R]
 Hide fdinfo panel and launch.
 (TUI) (env: AGT_TUI_HIDE_FDINFO)
+.TP
+\f[B]\-\-tui\-default\-color\f[R]
+Use the default terminal colors.
+(TUI)
 .TP
 \f[B]\-\-gl\f[R], \f[B]\-\-opengl\f[R]
 Use OpenGL API to the GUI backend.
