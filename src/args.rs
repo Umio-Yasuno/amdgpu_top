@@ -13,6 +13,7 @@ pub struct MainOpt {
     pub single_gpu: bool,
     pub no_pc: bool,
     pub tui_default_color: bool,
+    pub tui_custom_color: Option<String>,
     pub is_dark_mode: Option<bool>,
     pub decode_gpu_metrics: Option<String>,
     pub hide_fdinfo: bool,
@@ -35,6 +36,7 @@ impl Default for MainOpt {
             single_gpu: false,
             no_pc: false,
             tui_default_color: false,
+            tui_custom_color: None,
             is_dark_mode: None,
             decode_gpu_metrics: None,
             hide_fdinfo: false,
@@ -128,6 +130,8 @@ const HELP_MSG: &str = concat!(
     "       Set to the light mode. (TUI/GUI) (env: AGT_LIGHT_THEME_MODE)\n",
     "   --hide-fdinfo\n",
     "       Hide fdinfo panel and launch. (TUI) (env: AGT_TUI_HIDE_FDINFO)\n",
+    "   --tui-default-color\n",
+    "       Use the default terminal colors. (TUI)\n",
     "   --gl, --opengl\n",
     "       Use OpenGL API to the GUI backend.\n",
     "   --vk, --vulkan\n",
@@ -157,6 +161,14 @@ const HELP_MSG: &str = concat!(
     "       Output JSON formatted data to FIFO (named pipe) for other application and scripts. (deprecated)\n",
     "   --decode-gm <Path>, --decode-gpu-metrics <Path>\n",
     "       Decode the specified gpu_metrics file.\n",
+    "   --tui-custom-color <String>\n",
+    "       Set the specified colors to the TUI. (key=value)\n",
+    "       When this option is enabled, switching between light/dark themes is disabled.\n",
+    "       See the following URL for the available colors:\n",
+    "           https://docs.rs/cursive/0.21.1/cursive/style/enum.Color.html#method.parse\n",
+    "       (keys: bg,view,prim,title,hl,hl_txt,shadow)\n",
+    "       (e.g.: bg=white,prim=#000,title=#000,hl=light black,hl_txt=dark white,shadow=#FFFFFF)\n",
+    "       (env: AGT_TUI_CUSTOM_COLOR)\n",
 );
 
 impl MainOpt {
@@ -181,6 +193,10 @@ impl MainOpt {
 
         if std::env::var("AGT_KEEP_ACTIVE").is_ok_and(|v| v == "1") {
             set_libamdgpu_top_keep_active();
+        }
+
+        if let Ok(s) = std::env::var("AGT_TUI_CUSTOM_COLOR") {
+            opt.tui_custom_color = Some(s.to_string());
         }
 
         let args = &std::env::args().skip(1).collect::<Vec<String>>();
@@ -394,6 +410,18 @@ impl MainOpt {
                 },
                 "--tui-default-color" => {
                     opt.tui_default_color = true;
+                },
+                "--tui-custom-color" => {
+                    opt.tui_custom_color = args.get(idx+1).map(|s| s.to_string());
+
+                    if opt.tui_custom_color.is_none()
+                    || opt.tui_custom_color.as_ref().is_some_and(|s| s.starts_with("-"))
+                    {
+                        eprintln!("missing argument: \"--tui-custom-color <String>\"");
+                        std::process::exit(1);
+                    }
+
+                    skip = true;
                 },
                 "--dark" | "--dark-mode" => {
                     opt.is_dark_mode = Some(true);
