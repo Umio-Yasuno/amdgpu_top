@@ -171,27 +171,31 @@ const HELP_MSG: &str = concat!(
     "       (env: AGT_TUI_CUSTOM_COLOR)\n",
 );
 
+fn bool_env(env: &str) -> bool {
+    std::env::var(env).is_ok_and(|v| v == "1" || v == "true")
+}
+
 impl MainOpt {
     #[allow(unused_assignments)]
     pub fn parse() -> Self {
         let mut opt = Self::default();
         let mut skip = false;
 
-        if std::env::var("AGT_DARK_THEME_MODE").is_ok_and(|v| v == "1") {
+        if bool_env("AGT_DARK_THEME_MODE") {
             opt.is_dark_mode = Some(true);
-        } else if std::env::var("AGT_LIGHT_THEME_MODE").is_ok_and(|v| v == "1") {
+        } else if bool_env("AGT_LIGHT_THEME_MODE") {
             opt.is_dark_mode = Some(false);
         }
 
-        if std::env::var("AGT_NO_PC").is_ok_and(|v| v == "1") {
+        if bool_env("AGT_NO_PC") {
             opt.no_pc = true;
         }
 
-        if std::env::var("AGT_TUI_HIDE_FDINFO").is_ok_and(|v| v == "1") {
+        if bool_env("AGT_TUI_HIDE_FDINFO") {
             opt.hide_fdinfo = true;
         }
 
-        if std::env::var("AGT_KEEP_ACTIVE").is_ok_and(|v| v == "1") {
+        if bool_env("AGT_KEEP_ACTIVE") {
             set_libamdgpu_top_keep_active();
         }
 
