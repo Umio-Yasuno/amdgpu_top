@@ -179,7 +179,12 @@ fn main() {
         AppMode::TUI => {
             #[cfg(feature = "tui")]
             {
-                amdgpu_top_tui::run(TITLE, ui_args, main_opt.tui_default_color, main_opt.tui_custom_color)
+                amdgpu_top_tui::run(
+                    TITLE,
+                    ui_args,
+                    main_opt.tui_default_color,
+                    main_opt.tui_custom_color,
+                )
             }
             #[cfg(not(feature = "tui"))]
             {

@@ -187,8 +187,17 @@ pub fn run(
 
     if let Some(ref tui_custom_color) = tui_custom_color {
         let mut theme = siv.current_theme().clone();
-        custom_color(&mut theme, tui_custom_color);
-        siv.set_theme(theme);
+        if let Err(s) = custom_color(&mut theme, tui_custom_color) {
+            let screen = siv.screen_mut();
+            let msg = format!("The custom color could not be applied because parsing failed.\n    Error: {s}");
+            screen.add_layer(
+                cursive::views::Dialog::new()
+                    .content(cursive::views::TextView::new(msg))
+                    .dismiss_button("Close")
+            );
+        } else {
+            siv.set_theme(theme);
+        }
     }
 
     {
@@ -376,7 +385,7 @@ fn default_color() -> Theme {
     }
 }
 
-fn custom_color(theme: &mut Theme, tui_custom_color: &str) {
+fn custom_color(theme: &mut Theme, tui_custom_color: &str) -> Result<(), String> {
     use cursive::theme::PaletteColor;
     use cursive::style::Color;
 
@@ -393,11 +402,15 @@ fn custom_color(theme: &mut Theme, tui_custom_color: &str) {
             "hl_txt" => PaletteColor::HighlightText,
             // "hl_inact" => PaletteColor::HighlightInactive,
             "shadow" => PaletteColor::Shadow,
-            _ => panic!("Invalid key: {k:?}"),
+            _ => return Err(format!("Invalid key: {k:?} (\"{k}={v}\")")),
         };
         // https://docs.rs/cursive/0.21.1/cursive/style/enum.Color.html#method.parse
-        let Some(color) = Color::parse(v) else { panic!("Color::parse failed: {v:?}") };
+        let Some(color) = Color::parse(v) else {
+            return Err(format!("Color::parse failed: {v:?} (\"{k}={v}\")"));
+        };
 
         theme.palette[valid_k] = color;
     }
+
+    Ok(())
 }
