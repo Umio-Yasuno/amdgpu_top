@@ -393,7 +393,7 @@ fn custom_color(theme: &mut Theme, tui_custom_color: &str) -> Result<(), String>
 
     for k_v in split_s {
         let Some((k, v)) = k_v.split_once('=') else { continue };
-        let valid_k = match k {
+        let valid_k = match k.trim() {
             "bg" => PaletteColor::Background,
             "view" => PaletteColor::View,
             "prim" => PaletteColor::Primary,
@@ -405,7 +405,7 @@ fn custom_color(theme: &mut Theme, tui_custom_color: &str) -> Result<(), String>
             _ => return Err(format!("Invalid key: {k:?} (\"{k}={v}\")")),
         };
         // https://docs.rs/cursive/0.21.1/cursive/style/enum.Color.html#method.parse
-        let Some(color) = Color::parse(v) else {
+        let Some(color) = Color::parse(v.trim()) else {
             return Err(format!("Color::parse failed: {v:?} (\"{k}={v}\")"));
         };
 
