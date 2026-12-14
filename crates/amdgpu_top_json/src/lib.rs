@@ -1,6 +1,6 @@
 #![recursion_limit = "256"]
 
-use chrono::{DateTime, Utc};
+use jiff::{fmt::temporal::DateTimePrinter, tz, Timestamp};
 use libamdgpu_top::{DevicePath, GetNpuMetrics, stat};
 use libamdgpu_top::app::*;
 use serde_json::{json, Value};
@@ -45,7 +45,7 @@ pub struct JsonApp {
     pub amdgpu_top_version: Value,
     pub rocm_version: Value,
     pub title: String,
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 impl JsonApp {
@@ -95,12 +95,12 @@ impl JsonApp {
             amdgpu_top_version: amdgpu_top_version(),
             rocm_version: libamdgpu_top::get_rocm_version().map_or(Value::Null, Value::String),
             title: title.to_string(),
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
         }
     }
 
     fn update_timestamp(&mut self) {
-        self.timestamp = Utc::now();
+        self.timestamp = Timestamp::now();
     }
 
     pub fn update(&mut self) {
@@ -174,7 +174,7 @@ impl JsonApp {
             "amdgpu_top_version": self.amdgpu_top_version,
             "ROCm version": self.rocm_version,
             "title": self.title,
-            "timestamp": self.timestamp.to_rfc3339(),
+            "timestamp": DateTimePrinter::new().timestamp_with_offset_to_string(&self.timestamp, tz::offset(0)),
         })
     }
 
