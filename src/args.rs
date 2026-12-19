@@ -67,7 +67,6 @@ pub enum DumpMode {
     List,
     Process,
     Version,
-    PPTable,
     Xdna,
     NoDump,
 }
@@ -116,9 +115,6 @@ const HELP_MSG: &str = concat!(
     "   -gm, --gpu_metrics, --gpu-metrics\n",
     "       Dump gpu_metrics for all AMD GPUs.\n",
     "       https://www.kernel.org/doc/html/latest/gpu/amdgpu/thermal.html#gpu-metrics\n",
-    "   --pp_table, --pp-table\n",
-    "       Dump pp_table from sysfs and VBIOS for all AMD GPUs.\n",
-    "       (only support Navi1x and Navi2x, Navi3x)\n",
     "   --drm_info, --drm-info\n",
     "       Dump DRM info.\n",
     "       Inspired by https://gitlab.freedesktop.org/emersion/drm_info\n",
@@ -386,9 +382,6 @@ impl MainOpt {
                 },
                 "-p" | "--process" => {
                     opt.dump_mode = DumpMode::Process;
-                },
-                "--pp-table" | "--pp_table" => {
-                    opt.dump_mode = DumpMode::PPTable;
                 },
                 "--single" | "--single-gpu" => {
                     opt.single_gpu = true;

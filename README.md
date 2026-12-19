@@ -48,9 +48,6 @@ amdgpu_top -d
 # Dump AMDGPU info and gpu_metrics
 amdgpu_top -d -gm
 
-# Dump AMDGPU info and pp_table
-amdgpu_top -d --pp-table
-
 # Dump AMDGPU info in JSON format
 amdgpu_top -d --json
 
@@ -96,9 +93,6 @@ FLAGS:
    -gm, --gpu_metrics, --gpu-metrics
        Dump gpu_metrics for all AMD GPUs.
        https://www.kernel.org/doc/html/latest/gpu/amdgpu/thermal.html#gpu-metrics
-   --pp_table, --pp-table
-       Dump pp_table from sysfs and VBIOS for all AMD GPUs.
-       (only support Navi1x and Navi2x, Navi3x)
    --drm_info, --drm-info
        Dump DRM info.
        Inspired by https://gitlab.freedesktop.org/emersion/drm_info
