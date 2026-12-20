@@ -68,6 +68,7 @@ pub enum DumpMode {
     Process,
     Version,
     Xdna,
+    Kfd,
     NoDump,
 }
 
@@ -431,6 +432,9 @@ impl MainOpt {
                 "--vk" | "--vulkan" => opt.wgpu_backend = GuiWgpuBackend::Vulkan,
                 "--xdna" => {
                     opt.dump_mode = DumpMode::Xdna;
+                },
+                "--dump-kfd" | "--kfd" => {
+                    opt.dump_mode = DumpMode::Kfd;
                 },
                 "--keep-active" => {
                     set_libamdgpu_top_keep_active();

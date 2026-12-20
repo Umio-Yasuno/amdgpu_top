@@ -1,5 +1,6 @@
 use std::time::Duration;
 use libamdgpu_top::{
+    self,
     AMDGPU::{
         VIDEO_CAPS::CODEC,
         FW_VERSION::{FW_TYPE, FwVer},
@@ -37,6 +38,36 @@ pub fn dump_gpu_metrics(title: &str, device_path_list: &[DevicePath]) {
     }
 }
 
+pub fn dump_kfd(title: &str, device_path_list: &[DevicePath]) {
+    println!("{title}");
+
+    if let Some(ver) = libamdgpu_top::get_rocm_version() {
+        println!("ROCm Version: {ver}");
+    }
+
+    let mut vec_kfd_stat: Vec<libamdgpu_top::stat::KfdStat> = Vec::new();
+    for device_path in device_path_list {
+        let mut kfd_stat = libamdgpu_top::stat::KfdStat::from_device_path(device_path).unwrap();
+        kfd_stat.update();
+
+        vec_kfd_stat.push(kfd_stat);
+    }
+
+    for _i in 0..10 {
+        for kfd_stat in vec_kfd_stat.iter_mut() {
+            kfd_stat.update_kfd_proc_cu_occupancy();
+        }
+
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+
+    for kfd_stat in vec_kfd_stat.iter_mut() {
+        kfd_stat.calc_cu_occupancy_percent();
+
+        println!("{kfd_stat:#?}");
+    }
+}
+
 pub fn dump_all(title: &str, device_path_list: &[DevicePath], opt_dump_mode: OptDumpMode) {
     println!("{title}");
 
@@ -46,6 +77,7 @@ pub fn dump_all(title: &str, device_path_list: &[DevicePath], opt_dump_mode: Opt
 
     for (i, device_path) in device_path_list.iter().enumerate() {
         println!("\n--------\n#{i} {device_path:#X?}");
+
         dump(device_path, opt_dump_mode);
     }
 }
