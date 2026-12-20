@@ -260,19 +260,35 @@ pub fn run(
                 .find(|app| flags.select_index == app.index)
                 .unwrap();
 
+            selected_app.app_amdgpu_top.update_kfd_stat();
+
             if !no_pc {
-                for _ in 0..sample.count {
+                for i in 0..sample.count {
                     selected_app.app_amdgpu_top.update_pc();
+
+                    if i % 10 == 0 {
+                        selected_app.app_amdgpu_top.update_kfd_proc_cu_occupancy();
+                    }
 
                     std::thread::sleep(sample.delay);
                 }
 
                 selected_app.app_amdgpu_top.update_pc_usage();
+                selected_app.app_amdgpu_top.calc_kfd_cu_occupancy_percent();
             } else {
-                std::thread::sleep(sample.to_duration());
+                const N: u32 = 10;
+                let interval = sample.to_duration() / N;
+
+                for _ in 0..N {
+                    selected_app.app_amdgpu_top.update_kfd_proc_cu_occupancy();
+                    std::thread::sleep(interval);
+                }
+
+                selected_app.app_amdgpu_top.calc_kfd_cu_occupancy_percent();
             }
 
             selected_app.update(&flags, &sample);
+
             if !no_pc { selected_app.app_amdgpu_top.clear_pc(); }
         }
 
@@ -286,6 +302,7 @@ pub fn run(
                 let label = tui_app.label();
                 let info_bar = tui_app.app_amdgpu_top.device_info.info_bar();
                 let stat = tui_app.app_amdgpu_top.stat.clone();
+                let kfd_stat = tui_app.app_amdgpu_top.kfd_stat.clone();
                 let xdna_device_path = tui_app.app_amdgpu_top.xdna_device_path.clone();
                 let xdna_res_info = tui_app.app_amdgpu_top.xdna_resouce_info.clone();
                 let app_layout = tui_app.layout.clone();
@@ -295,7 +312,7 @@ pub fn run(
                 cb_sink.send(Box::new(move |siv| {
                     {
                         let view = app_layout
-                            .view(&title, info_bar, &stat, &xdna_device_path, &xdna_res_info)
+                            .view(&title, info_bar, &stat, &kfd_stat, &xdna_device_path, &xdna_res_info)
                             .scrollable()
                             .scroll_x(true)
                             .scroll_y(true)

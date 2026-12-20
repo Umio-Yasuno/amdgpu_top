@@ -1,6 +1,6 @@
 use crate::{AppDeviceInfo, DevicePath, drmVersion, load_libamdgpu_top_keep_active, stat, xdna, VramUsage};
 use crate::AMDGPU::{DeviceHandle, GPU_INFO, GpuMetrics, MetricsInfo, RasBlock, RasErrorCount};
-use stat::{FdInfoStat, GpuActivity, Sensors, PcieBw, PerfCounter, ProcInfo};
+use stat::{FdInfoStat, GpuActivity, Sensors, PcieBw, PerfCounter, ProcInfo, KfdStat};
 use xdna::{amdxdna_drm_get_resource_info, XdnaFdInfoStat};
 use std::cell::OnceCell;
 use std::sync::{Arc, Mutex};
@@ -15,6 +15,7 @@ pub struct AppAmdgpuTop {
     pub xdna_fw_version: Option<String>,
     pub xdna_resouce_info: Option<amdxdna_drm_get_resource_info>,
     pub stat: AppAmdgpuTopStat,
+    pub kfd_stat: Option<KfdStat>,
     buf_interval: Duration,
     dynamic_no_pc: bool, // to transition APU into GFXOFF state or dGPU into D3Hot state
     to_d3hot: bool,
@@ -206,6 +207,12 @@ impl AppAmdgpuTop {
             }
         }
 
+        let mut kfd_stat = KfdStat::from_device_path(&device_path);
+
+        if let Some(kfd_stat) = &mut kfd_stat {
+            kfd_stat.update();
+        }
+
         Some(Self {
             amdgpu_dev,
             device_info,
@@ -227,6 +234,7 @@ impl AppAmdgpuTop {
                 arc_pcie_bw,
                 memory_error_count,
             },
+            kfd_stat,
             buf_interval: Duration::ZERO,
             dynamic_no_pc: false,
             to_d3hot: false,
@@ -416,6 +424,32 @@ impl AppAmdgpuTop {
         self.stat.grbm.update_pc_usage();
         self.stat.grbm2.update_pc_usage();
     }
+
+    pub fn update_kfd_stat(&mut self) {
+        if let Some(kfd_stat) = &mut self.kfd_stat {
+            kfd_stat.update();
+        }
+    }
+
+    pub fn update_kfd_proc_cu_occupancy(&mut self) {
+        if let Some(kfd_stat) = &mut self.kfd_stat {
+            kfd_stat.update_kfd_proc_cu_occupancy();
+        }
+    }
+
+    pub fn calc_kfd_cu_occupancy_percent(&mut self) {
+        if let Some(kfd_stat) = &mut self.kfd_stat {
+            kfd_stat.calc_cu_occupancy_percent();
+        }
+    }
+
+/*
+    pub fn clear_kfd_procs(&mut self) {
+        if let Some(kfd_stat) = &mut self.kfd_stat {
+            kfd_stat.procs.clear();
+        }
+    }
+*/
 
     pub fn get_drm_version_struct(&mut self) -> Option<drmVersion> {
         self.amdgpu_dev.get_drm_version_struct().ok()
