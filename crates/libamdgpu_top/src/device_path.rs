@@ -83,7 +83,17 @@ impl DevicePath {
         }
     }
 
-    fn kfd_drm_render_minor(&self) -> Option<String> {
+    pub(crate) fn drm_render_minor_u32(&self) -> Option<u32> {
+        const PRE: &str = "/dev/dri/renderD";
+        const PRE_LEN: usize = PRE.len();
+        let render = self.render.to_str()?;
+        if !render.starts_with(PRE) { return None }
+        let render = render.get(PRE_LEN..)?;
+
+        render.parse().ok()
+    }
+
+    pub(crate) fn kfd_drm_render_minor(&self) -> Option<String> {
         const PRE: &str = "/dev/dri/renderD";
         const PRE_LEN: usize = PRE.len();
         let render = self.render.to_str()?;

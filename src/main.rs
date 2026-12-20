@@ -145,6 +145,10 @@ fn main() {
             dump_xdna_device::dump_xdna_device(TITLE);
             return;
         },
+        DumpMode::Kfd => {
+            dump_info::dump_kfd(TITLE, &device_path_list);
+            return;
+        },
         DumpMode::NoDump => match main_opt.opt_dump_mode {
             OptDumpMode::GpuMetrics => {
                 dump_info::dump_gpu_metrics(TITLE, &device_path_list);

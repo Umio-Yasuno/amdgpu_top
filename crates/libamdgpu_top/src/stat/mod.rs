@@ -114,6 +114,9 @@ pub use gpu_activity::*;
 
 pub mod gpu_metrics_util;
 
+mod kfd_stat;
+pub use kfd_stat::*;
+
 pub(crate) fn parse_hwmon<T: std::str::FromStr, P: Into<std::path::PathBuf>>(path: P) -> Option<T> {
     std::fs::read_to_string(path.into()).ok()
         .and_then(|file| file.trim_end().parse::<T>().ok())
