@@ -5,7 +5,7 @@ use cursive::views::{HideableView, LinearLayout, TextContent, TextView, Panel};
 
 use libamdgpu_top::AMDGPU::MetricsInfo;
 use libamdgpu_top::{stat, DevicePath, Sampling, UiArgs, GetNpuMetrics};
-use stat::{GfxoffMonitor, GfxoffStatus, FdInfoSortType};
+use stat::{GfxoffMonitor, GfxoffStatus, FdInfoSortType, KfdStat};
 
 use crate::{Text, AppTextView};
 
@@ -21,6 +21,7 @@ struct SmiApp {
     index: usize,
     gfxoff_monitor: Option<GfxoffMonitor>,
     fdinfo_view: AppTextView,
+    kfd_view: AppTextView,
     info_text: Text,
 }
 
@@ -238,15 +239,22 @@ impl SmiApp {
             false,
         );
 
+        if let Some(kfd_stat) = &self.app_amdgpu_top.kfd_stat {
+            let _ = self.kfd_view.print_kfd_stat(kfd_stat);
+        }
+
         let _ = self.update_info_text();
         self.fdinfo_view.text.set();
+        self.kfd_view.text.set();
     }
 }
 
 struct SuspendedSmiApp {
     device_path: DevicePath,
+    kfd_stat: Option<KfdStat>,
     index: usize,
     fdinfo_view: AppTextView,
+    kfd_view: AppTextView,
     info_text: Text,
 }
 
@@ -263,10 +271,14 @@ impl SuspendedSmiApp {
 
         info_text.set();
 
+        let kfd_stat = KfdStat::from_device_path(&device_path);
+
         Self {
             device_path,
+            kfd_stat,
             index,
             fdinfo_view: Default::default(),
+            kfd_view: Default::default(),
             info_text,
         }
     }
@@ -275,13 +287,24 @@ impl SuspendedSmiApp {
         TextView::new_with_content(self.info_text.content.clone()).no_wrap()
     }
 
+    fn device_title(&self) -> String {
+        format!("#{:<2} {}", self.index, self.device_path.device_name)
+    }
+
     fn fdinfo_panel(&self) -> Panel<TextView> {
         let text = TextView::new_with_content(self.fdinfo_view.text.content.clone()).no_wrap();
         Panel::new(text)
+            .title("fdinfo")
+            .title_position(HAlign::Left)
+    }
+
+    fn kfd_panel(&self, kfd_stat: &KfdStat) -> Panel<TextView> {
+        let text = TextView::new_with_content(self.kfd_view.text.content.clone()).no_wrap();
+        Panel::new(text)
             .title(format!(
-                "#{:<2} {}",
-                self.index,
-                self.device_path.device_name,
+                "KFD - gpu_id: {} - {}CU",
+                kfd_stat.gpu_id,
+                kfd_stat.cu_count,
             ))
             .title_position(HAlign::Left)
     }
@@ -296,6 +319,7 @@ impl SuspendedSmiApp {
             index: self.index,
             gfxoff_monitor,
             fdinfo_view: self.fdinfo_view.clone(),
+            kfd_view: self.kfd_view.clone(),
             info_text: self.info_text.clone(),
         })
     }
@@ -335,7 +359,17 @@ pub fn run_smi(
         {
             let mut proc = LinearLayout::vertical();
             for sus_app in sus_app_devices.iter_mut() {
-                proc.add_child(sus_app.fdinfo_panel());
+                let mut device_proc = LinearLayout::vertical();
+                device_proc.add_child(sus_app.fdinfo_panel());
+
+                if let Some(kfd_stat) = &sus_app.kfd_stat {
+                    device_proc.add_child(sus_app.kfd_panel(kfd_stat));
+                }
+
+                let p = Panel::new(device_proc)
+                    .title(sus_app.device_title())
+                    .title_position(HAlign::Left);
+                proc.add_child(p);
             }
             let h = HideableView::new(proc).with_name(PROC_TITLE);
             layout.add_child(Panel::new(h).title(PROC_TITLE).title_position(HAlign::Left));
@@ -372,10 +406,25 @@ pub fn run_smi(
         }
     }
 
+    const N: u32 = 10;
+    let interval = sample.to_duration(); // 1s
+    let interval = interval / N;
+
     std::thread::spawn(move || loop {
-        std::thread::sleep(sample.to_duration()); // 1s
+        for app in vec_app.iter_mut() {
+            app.app_amdgpu_top.update_kfd_stat();
+        }
+
+        for _ in 0..N {
+            for app in vec_app.iter_mut() {
+                app.app_amdgpu_top.update_kfd_proc_cu_occupancy();
+            }
+
+            std::thread::sleep(interval);
+        }
 
         for app in vec_app.iter_mut() {
+            app.app_amdgpu_top.calc_kfd_cu_occupancy_percent();
             app.update(&sample);
         }
 

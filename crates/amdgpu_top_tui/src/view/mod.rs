@@ -4,6 +4,7 @@ pub const VRAM_LABEL_WIDTH: usize = 6;
 
 mod fdinfo;
 mod xdna_fdinfo;
+mod kfd_stat;
 // pub use fdinfo::*;
 
 mod gpu_metrics;

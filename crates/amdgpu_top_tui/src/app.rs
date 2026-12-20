@@ -3,7 +3,8 @@ use cursive::views::{LinearLayout, TextView, Panel, ResizedView};
 use cursive::view::SizeConstraint;
 
 use libamdgpu_top::AMDGPU::{GPU_INFO, MetricsInfo};
-use libamdgpu_top::{AppDeviceInfo, DevicePath, GetNpuMetrics, Sampling, stat::FdInfoSortType};
+use libamdgpu_top::{AppDeviceInfo, DevicePath, GetNpuMetrics, Sampling};
+use libamdgpu_top::stat::{FdInfoSortType, KfdStat};
 use libamdgpu_top::xdna;
 
 use crate::{ToggleOptions, view::*};
@@ -29,6 +30,7 @@ pub(crate) struct AppLayout {
     pub activity_view: ActivityView,
     pub fdinfo_view: AppTextView,
     pub xdna_fdinfo_view: AppTextView,
+    pub kfd_view: AppTextView,
     pub sensors_view: AppTextView,
     pub gpu_metrics_view: AppTextView,
     pub ecc_view: AppTextView,
@@ -45,6 +47,7 @@ impl AppLayout {
             activity_view: ActivityView::new(index),
             fdinfo_view: Default::default(),
             xdna_fdinfo_view: Default::default(),
+            kfd_view: Default::default(),
             sensors_view: Default::default(),
             gpu_metrics_view: Default::default(),
             ecc_view: Default::default(),
@@ -68,6 +71,7 @@ impl AppLayout {
             activity_view: ActivityView::new(index),
             fdinfo_view: Default::default(),
             xdna_fdinfo_view: Default::default(),
+            kfd_view: Default::default(),
             sensors_view: Default::default(),
             gpu_metrics_view: Default::default(),
             ecc_view: Default::default(),
@@ -79,6 +83,7 @@ impl AppLayout {
         title: &str,
         info_bar: String,
         stat: &AppAmdgpuTopStat,
+        kfd_stat: &Option<KfdStat>,
         xdna_device_path: &Option<DevicePath>,
         xdna_res_info: &Option<xdna::amdxdna_drm_get_resource_info>,
     ) -> ResizedView<LinearLayout> {
@@ -125,6 +130,11 @@ impl AppLayout {
         }
 
         layout.add_child(self.fdinfo_view.text.resized_panel(AppTextView::FDINFO_TITLE, self.index));
+
+        if let Some(kfd_stat) = kfd_stat {
+            let title = format!("KFD proc - gpu_id: {} - {}CU", kfd_stat.gpu_id, kfd_stat.cu_count);
+            layout.add_child(self.kfd_view.text.resized_panel(&title, self.index));
+        }
 
         {
             let sensors_view = stat.sensors.as_ref().map(|_| self.sensors_view.text.resized_panel("Sensors", self.index));
@@ -254,6 +264,7 @@ impl TuiApp {
             title,
             self.app_amdgpu_top.device_info.info_bar(),
             &self.app_amdgpu_top.stat,
+            &self.app_amdgpu_top.kfd_stat,
             &self.app_amdgpu_top.xdna_device_path,
             &self.app_amdgpu_top.xdna_resouce_info,
         )
@@ -273,6 +284,10 @@ impl TuiApp {
             fdinfo_sort,
             flags.reverse_sort,
         );
+
+        if let Some(kfd_stat) = &self.app_amdgpu_top.kfd_stat {
+            let _ = self.layout.kfd_view.print_kfd_stat(kfd_stat);
+        }
 
         let npu_metrics = self.app_amdgpu_top.stat.metrics.as_ref().and_then(|m| m.get_npu_metrics());
 
@@ -313,6 +328,7 @@ impl TuiApp {
 
         self.layout.sensors_view.text.set();
         self.layout.fdinfo_view.text.set();
+        self.layout.kfd_view.text.set();
         self.layout.xdna_fdinfo_view.text.set();
         self.layout.ecc_view.text.set();
         self.layout.gpu_metrics_view.text.set();
