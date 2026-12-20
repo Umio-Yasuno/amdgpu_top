@@ -110,10 +110,19 @@ impl JsonApp {
             }
         }
 
+        for device in self.vec_device_info.iter_mut() {
+            device.app.update_kfd_stat();
+        }
+
         if !self.no_pc {
-            for _ in 0..100 {
+            for i in 0..100 {
                 for device in self.vec_device_info.iter_mut() {
                     device.app.update_pc();
+
+                    if i % 10 == 0 {
+                        device.app.update_kfd_proc_cu_occupancy();
+                    }
+
                 }
                 std::thread::sleep(self.delay);
             }
@@ -122,10 +131,19 @@ impl JsonApp {
                 device.app.update_pc_usage();
             }
         } else {
-            std::thread::sleep(self.delay * 100);
+            const N: u32 = 10;
+
+            for _ in 0..N {
+                for device in self.vec_device_info.iter_mut() {
+                    device.app.update_kfd_proc_cu_occupancy();
+                }
+
+                std::thread::sleep(self.delay * 100 / N);
+            }
         }
 
         for device in self.vec_device_info.iter_mut() {
+            device.app.calc_kfd_cu_occupancy_percent();
             device.app.update(self.interval);
         }
 
@@ -257,6 +275,7 @@ impl JsonDeviceInfo {
             "gpu_metrics": self.app.stat.metrics.as_ref().map(|m| m.json()),
             "gpu_activity": self.app.stat.activity.json(),
             "npu_metrics": self.app.stat.metrics.as_ref().and_then(|m| m.get_npu_metrics()).map(|nm| nm.json()),
+            "KFD stat": self.app.kfd_stat.as_ref().map(|k| k.json()),
         })
     }
 }
