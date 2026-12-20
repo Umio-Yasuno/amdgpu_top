@@ -10,7 +10,7 @@ use libamdgpu_top::{
     drmModePropType,
     drmModeModeInfo,
 };
-use stat::{FdInfoStat, FdInfoUsage, GpuActivity, Sensors, PerfCounter, ProcUsage};
+use stat::{FdInfoStat, FdInfoUsage, GpuActivity, KfdStat, KfdProcStat, Sensors, PerfCounter, ProcUsage};
 use xdna::{XdnaFdInfoUsage, XdnaFdInfoStat};
 use serde_json::{json, Map, Value};
 use crate::OutputJson;
@@ -621,6 +621,62 @@ impl OutputJson for NpuMetrics {
             json!({
                 "value": self.npu_busy,
                 "unit": "%",
+            }),
+        );
+
+        m.into()
+    }
+}
+
+impl OutputJson for KfdStat {
+    fn json(&self) -> Value {
+        let mut m = Map::new();
+
+        m.insert(
+            "KFD GPU ID".to_string(),
+            Value::from(self.gpu_id),
+        );
+
+        m.insert(
+            "CU Count".to_string(),
+            Value::from(self.cu_count),
+        );
+
+        for k_p in &self.procs {
+            m.insert(
+                k_p.pid.to_string(),
+                k_p.json(),
+            );
+        }
+
+        m.into()
+    }
+}
+
+impl OutputJson for KfdProcStat {
+    fn json(&self) -> Value {
+        let mut m = Map::new();
+
+        m.insert(
+            "VRAM".to_string(),
+            Value::from(self.vram_usage),
+        );
+
+        m.insert(
+            "CU Occupancy".to_string(),
+            json!({
+                "min": json!({
+                    "value": self.cu_occupancy_per.min,
+                    "unit": "%",
+                }),
+                "avg": json!({
+                    "value": self.cu_occupancy_per.avg,
+                    "unit": "%",
+                }),
+                "max": json!({
+                    "value": self.cu_occupancy_per.max,
+                    "unit": "%",
+                }),
             }),
         );
 
