@@ -18,6 +18,7 @@ pub struct AppAmdgpuTop {
     buf_interval: Duration,
     dynamic_no_pc: bool, // to transition APU into GFXOFF state or dGPU into D3Hot state
     to_d3hot: bool,
+    device_keep_active: bool,
 }
 
 #[derive(Clone)]
@@ -230,6 +231,7 @@ impl AppAmdgpuTop {
             buf_interval: Duration::ZERO,
             dynamic_no_pc: false,
             to_d3hot: false,
+            device_keep_active: false,
         })
     }
 
@@ -300,7 +302,7 @@ impl AppAmdgpuTop {
             }
         }
 
-        let (fold_proc_usage, _, _, _) = self.stat.fdinfo.fold_fdinfo_usage();
+        let (fold_proc_usage, _, _, _) = self.stat.fdinfo.fold_fdinfo_usage_without_self_proc();
 
         {
             // let no_process_using_vram = self.stat.fdinfo.no_process_using_vram();
@@ -313,6 +315,11 @@ impl AppAmdgpuTop {
                 && fold_proc_usage.vpe == 0
                 && fold_proc_usage.dma == 0;
 
+            // prevent spikes caused by monitoring when rendering the GUI mode on a dGPU
+            if !self.device_info.is_apu && !self.device_keep_active {
+                self.device_keep_active = self.stat.fdinfo.self_proc_using_dgpu();
+            }
+
             // TODO: those checks may not be enough
             if self.stat.activity.is_all_idling()
                 && is_fdinfo_idle
@@ -320,6 +327,7 @@ impl AppAmdgpuTop {
                 && !self.to_d3hot
                 && !load_libamdgpu_top_keep_active()
                 && !self.device_info.is_apu
+                && !self.device_keep_active
             {
                 self.stat.vram_usage.update_usage(&self.amdgpu_dev);
                 self.stat.vram_usage.update_usable_heap_size(&self.amdgpu_dev);

@@ -2,12 +2,16 @@ use std::fs;
 use std::io::Read;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 use super::ProcInfo;
 use crate::stat;
 
 // ref: drivers/gpu/drm/amd/amdgpu/amdgpu_fdinfo.c
+
+static PID: LazyLock<i32> = LazyLock::new(|| {
+    std::process::id() as i32
+});
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, PartialOrd)]
 pub struct FdInfoUsage {
@@ -570,6 +574,15 @@ impl FdInfoStat {
         (proc_usage, self.has_vcn, self.has_vcn_unified, self.has_vpe)
     }
 
+    pub fn fold_fdinfo_usage_without_self_proc(&self) -> (FdInfoUsage, bool, bool, bool) {
+        let proc_usage = self.proc_usage
+            .iter()
+            .filter(|pu| pu.pid != *PID)
+            .fold(FdInfoUsage::default(), |acc, pu| acc + pu.usage);
+
+        (proc_usage, self.has_vcn, self.has_vcn_unified, self.has_vpe)
+    }
+
 /*
     pub fn no_process_using_vram(&self) -> bool {
         const EXCLUDE_PROC_NAMES: &[&str] = &[
@@ -591,5 +604,15 @@ impl FdInfoStat {
             .proc_usage
             .iter()
             .any(|pu| pu.is_kfd_process)
+    }
+
+    pub(crate) fn self_proc_using_dgpu(&self) -> bool {
+        let Some((pre_self_proc, _)) = self
+            .pre_proc_usage_map
+            .get(&PID) else { return false };
+
+        // Threshold: 1MiB
+        pre_self_proc.vram_usage > 1024
+            && (pre_self_proc.gfx > 0 || pre_self_proc.compute > 0 || pre_self_proc.dma > 0) // ns
     }
 }
