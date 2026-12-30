@@ -38,11 +38,11 @@ pub struct FdInfoUsage {
     pub enc: i64, // ns, %
     pub uvd_enc: i64, // ns, %
     pub vcn_jpeg: i64, // ns, %
-    pub media: i64, // ns, %
-    pub total_dec: i64, // ns, %
-    pub total_enc: i64, // ns, %
+    pub media: i64, // %
+    pub total_dec: i64, // %
+    pub total_enc: i64, // %
     pub vpe: i64, // ns, %
-    pub vcn_unified: i64, // ns, %, dec+enc
+    pub vcn_unified: i64, // %, dec+enc
 }
 
 impl std::ops::Add for FdInfoUsage {
