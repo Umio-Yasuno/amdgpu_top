@@ -342,7 +342,7 @@ impl AppAmdgpuTop {
             }
 
             // RDNA 4 GPUs report 2% GFX usage with PC sampling only: this raises power draw by a few watts
-            self.dynamic_no_pc = is_fdinfo_idle && !has_kfd_process;
+            self.dynamic_no_pc = is_fdinfo_idle && !has_kfd_process && !self.device_keep_active;
         }
 
         if self.to_d3hot {
