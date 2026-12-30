@@ -10,6 +10,7 @@ use libamdgpu_top::app::{
 use libamdgpu_top::AMDGPU::{MetricsInfo, ThrottleStatus};
 use libamdgpu_top::stat::{
     FdInfoUsage,
+    KfdStat,
     Sensors,
     gpu_metrics_util,
 };
@@ -151,6 +152,7 @@ impl Default for SensorsHistory {
 #[derive(Clone)]
 pub struct GuiAppData {
     pub stat: AppAmdgpuTopStat,
+    pub kfd_stat: Option<KfdStat>,
     pub device_info: AppDeviceInfo,
     pub pci_bus: PCI::BUS_INFO,
     pub support_pcie_bw: bool,
@@ -205,6 +207,7 @@ impl GuiAppData {
 
         Self {
             stat: app.stat.clone(),
+            kfd_stat: app.kfd_stat.clone(),
             device_info: app.device_info.clone(),
             pci_bus: app.device_info.pci_bus,
             support_pcie_bw: app.stat.arc_pcie_bw.is_some(),

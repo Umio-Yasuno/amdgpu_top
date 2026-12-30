@@ -83,6 +83,8 @@ pci_power_state = PCI Power State
 power_profile = Power Profile
 # Dynamic Power Management (DPM)
 dpm = DPM
+min = Min.
+avg = Avg.
 max = Max
 gpu = GPU
 system = System
@@ -202,3 +204,5 @@ throttle_status = Throttle Status
 throttling_log = Throttling Log
 
 failed_to_set_up_gui = Failed to set up a graphics context.
+
+cu_occupancy = CU Occupancy

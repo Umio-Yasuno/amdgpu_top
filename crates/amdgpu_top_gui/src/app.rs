@@ -350,6 +350,36 @@ impl MyApp {
         }
     }
 
+    pub fn egui_kfd_stat(&self, ui: &mut egui::Ui) {
+        let Some(kfd_stat) = self.buf_data.kfd_stat.as_ref() else { return };
+
+        egui::Grid::new("KFD stat").show(ui, |ui| {
+            let mib = fl!("mib");
+            let cu_occupancy = fl!("cu_occupancy");
+
+            ui.label(fl!("pid")).highlight();
+            ui.label(fl!("vram")).highlight();
+            ui.label(format!("{cu_occupancy}:"));
+            ui.label(fl!("min")).highlight();
+            ui.label(fl!("avg")).highlight();
+            ui.label(fl!("max")).highlight();
+            ui.end_row();
+
+            for kfd in &kfd_stat.procs {
+                ui.label(kfd.pid.to_string());
+                ui.label(format!("{:5} {mib}", kfd.vram_usage >> 20));
+                let min = format!("{:>3} %", kfd.cu_occupancy_per.min);
+                let avg = format!("{:>3} %", kfd.cu_occupancy_per.avg);
+                let max = format!("{:>3} %", kfd.cu_occupancy_per.max);
+                ui.label("");
+                ui.label(min);
+                ui.label(avg);
+                ui.label(max);
+                ui.end_row();
+            }
+        });
+    }
+
     pub fn egui_sensors(&self, ui: &mut egui::Ui) {
         let Some(sensors) = self.buf_data.stat.sensors.as_ref() else { return };
         let mut n = 1;

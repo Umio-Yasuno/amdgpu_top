@@ -198,10 +198,18 @@ pub fn run(
         let now = std::time::Instant::now();
 
         std::thread::spawn(move || loop {
+            for app in vec_app.iter_mut() {
+                app.update_kfd_stat();
+            }
+
             if !no_pc {
-                for _ in 0..sample.count {
+                for i in 0..sample.count {
                     for app in vec_app.iter_mut() {
                         app.update_pc();
+
+                        if i % 10 == 0 {
+                            app.update_kfd_proc_cu_occupancy();
+                        }
                     }
 
                     std::thread::sleep(sample.delay);
@@ -211,15 +219,26 @@ pub fn run(
                     app.update_pc_usage();
                 }
             } else {
-                std::thread::sleep(sample.to_duration());
+                const N: u32 = 10;
+                let interval = sample.to_duration() / N;
+
+                for _ in 0..N {
+                    for app in vec_app.iter_mut() {
+                        app.update_kfd_proc_cu_occupancy();
+                    }
+
+                    std::thread::sleep(interval);
+                }
             }
 
             for app in vec_app.iter_mut() {
+                app.calc_kfd_cu_occupancy_percent();
                 app.update(sample.to_duration());
             }
 
             for (app, data) in vec_app.iter_mut().zip(vec_data.iter_mut()) {
                 data.stat = app.stat.clone();
+                data.kfd_stat = app.kfd_stat.clone();
                 data.update_history(now.elapsed().as_secs_f64(), no_pc);
                 if !no_pc { app.clear_pc(); }
             }
@@ -508,6 +527,8 @@ impl MyApp {
             collapsing(ui, &fl!("activity"), true, |ui| self.egui_activity(ui));
             ui.add_space(SPACE);
             collapsing(ui, &fl!("fdinfo"), true, |ui| self.egui_grid_fdinfo(ui));
+            ui.add_space(SPACE);
+            collapsing(ui, "KFD", true, |ui| self.egui_kfd_stat(ui));
 
             if self.buf_data.xdna_device_path.is_some() {
                 ui.add_space(SPACE);
