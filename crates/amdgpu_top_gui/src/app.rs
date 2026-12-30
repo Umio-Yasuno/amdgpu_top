@@ -357,6 +357,7 @@ impl MyApp {
             let mib = fl!("mib");
             let cu_occupancy = fl!("cu_occupancy");
 
+            ui.label(fl!("name")).highlight();
             ui.label(fl!("pid")).highlight();
             ui.label(fl!("vram")).highlight();
             ui.label(format!("{cu_occupancy}:"));
@@ -366,6 +367,7 @@ impl MyApp {
             ui.end_row();
 
             for kfd in &kfd_stat.procs {
+                ui.label(kfd.proc_name.to_string());
                 ui.label(kfd.pid.to_string());
                 ui.label(format!("{:5} {mib}", kfd.vram_usage >> 20));
                 let min = format!("{:>3} %", kfd.cu_occupancy_per.min);

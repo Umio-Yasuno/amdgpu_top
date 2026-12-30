@@ -2,7 +2,7 @@ use std::fmt::{self, Write};
 
 use libamdgpu_top::stat::{KfdStat};
 
-// const PROC_NAME_LEN: usize = 16;
+const PROC_NAME_LEN: usize = 16;
 const PID_MAX_LEN: usize = 7; // 2^22
 
 use crate::AppTextView;
@@ -20,10 +20,11 @@ impl AppTextView {
 
         writeln!(
             self.text.buf,
-            " {pid:^PID_MAX_LEN$}|{vram:^6}|{cu_occ}|",
+            " {proc_name:<PROC_NAME_LEN$}|{pid:^PID_MAX_LEN$}|{vram:^6}|{cu_occ}|",
+            proc_name = "Name",
             pid = "PID",
             vram = "VRAM",
-            cu_occ = "Cu Occupancy min/ avg/ max"
+            cu_occ = "CU Occupancy min/ avg/ max"
         )?;
 
         for k in &stat.procs {
@@ -35,7 +36,8 @@ impl AppTextView {
             );
             writeln!(
                 self.text.buf,
-                " {pid:>7}|{vram:>5}M|{cu_occ:>26}|",
+                " {proc_name:<PROC_NAME_LEN$}|{pid:>7}|{vram:>5}M|{cu_occ:>26}|",
+                proc_name = k.proc_name,
                 pid = k.pid,
                 vram = k.vram_usage >> 20,
             )?;

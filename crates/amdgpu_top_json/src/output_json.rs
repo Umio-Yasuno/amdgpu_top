@@ -663,6 +663,11 @@ impl OutputJson for KfdProcStat {
         let mut m = Map::new();
 
         m.insert(
+            "Name".to_string(),
+            Value::from(self.proc_name.to_string()),
+        );
+
+        m.insert(
             "VRAM".to_string(),
             Value::from(self.vram_usage),
         );

@@ -1,4 +1,5 @@
 use std::fs;
+use std::sync::Arc;
 use std::path::{Path, PathBuf};
 
 use crate::DevicePath;
@@ -15,6 +16,7 @@ pub struct KfdStat {
 #[derive(Debug, Clone)]
 pub struct KfdProcStat {
     pub pid: i32,
+    pub proc_name: Arc<String>,
     pub vram_usage: u64,
     pub cu_occupancy_path: PathBuf,
     pub cu_occupancy: CuOccupancy,
@@ -185,6 +187,7 @@ impl KfdStat {
 
             self.procs.push(KfdProcStat {
                 pid: pid.clone(),
+                proc_name: Arc::new(String::new()),
                 vram_usage,
                 cu_occupancy_path: proc_path.join(format!("stats_{}/cu_occupancy", self.gpu_id)),
                 cu_occupancy: CuOccupancy::new(),

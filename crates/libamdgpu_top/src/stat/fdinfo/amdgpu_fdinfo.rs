@@ -366,7 +366,7 @@ pub struct ProcUsage {
 
 #[derive(Clone, Default)]
 pub struct FdInfoStat {
-    pub pre_proc_usage_map: HashMap<i32, (FdInfoUsage, f32)>,
+    pub pre_proc_usage_map: HashMap<i32, (FdInfoUsage, f32, Arc<String>)>,
     pub drm_client_ids: HashSet<usize>,
     pub proc_usage: Vec<ProcUsage>,
     pub interval: Duration,
@@ -452,7 +452,7 @@ impl FdInfoStat {
             self.get_cpu_time(&path)
         };
 
-        let usage = if let Some((pre_stat, pre_cpu_time)) = self.pre_proc_usage_map.get_mut(&pid) {
+        let usage = if let Some((pre_stat, pre_cpu_time, _)) = self.pre_proc_usage_map.get_mut(&pid) {
             // ns -> %
             let usage_per = stat.calc_usage(
                 pre_stat,
@@ -507,7 +507,7 @@ impl FdInfoStat {
                 stat.drm_purgeable_cpu,
             ];
 
-            self.pre_proc_usage_map.insert(pid, (stat, cur_cpu_time));
+            self.pre_proc_usage_map.insert(pid, (stat, cur_cpu_time, name.clone()));
 
             FdInfoUsage {
                 vram_usage,
@@ -607,7 +607,7 @@ impl FdInfoStat {
     }
 
     pub(crate) fn self_proc_using_dgpu(&self) -> bool {
-        let Some((pre_self_proc, _)) = self
+        let Some((pre_self_proc, _, _)) = self
             .pre_proc_usage_map
             .get(&PID) else { return false };
 
