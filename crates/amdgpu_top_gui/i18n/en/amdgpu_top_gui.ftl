@@ -184,7 +184,6 @@ sent = Sent
 received = Received
 
 gpu_metrics = GPU Metrics
-avg = Avg.
 cur = Cur.
 soc = SoC
 memory = Memory

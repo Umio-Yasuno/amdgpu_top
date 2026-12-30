@@ -21,7 +21,7 @@ pub struct KfdProcStat {
     pub cu_occupancy_path: PathBuf,
     pub cu_occupancy: CuOccupancy,
     pub cu_occupancy_per: CuOccupancyPercent,
-    // Only gfx942 (MI300A/X, MI325X) supports SDMA activity
+    // pub sdma: // Only gfx942 (MI300A/X, MI325X) supports SDMA activity
 }
 
 #[derive(Debug, Clone)]
@@ -112,11 +112,11 @@ impl KfdStat {
         let drm_render_minor = device_path.drm_render_minor_u32()?;
         let dirs = fs::read_dir("/sys/class/kfd/kfd/topology/nodes/").ok()?;
 
-        let mut gpu_id: Option<u32> = None;
-        let mut simd_count: u32 = 0;
-        let mut simd_per_cu: u32 = 0;
+        'node: for dir_entry in dirs.flatten() {
+            let mut gpu_id: Option<u32> = None;
+            let mut simd_count: u32 = 0;
+            let mut simd_per_cu: u32 = 0;
 
-        for dir_entry in dirs.flatten() {
             let node_path = dir_entry.path();
             let Ok(s) = fs::read_to_string(node_path.join("properties")) else {
                 continue
@@ -127,6 +127,9 @@ impl KfdStat {
                 let Some((k, v)) = l.split_once(' ') else { continue };
 
                 match k {
+                    "cpu_cores_count" => if v != "0" {
+                        continue 'node;
+                    },
                     "simd_count" => if let Ok(v) = v.parse::<u32>() {
                         simd_count = v;
                     },
@@ -147,7 +150,7 @@ impl KfdStat {
             }
 
             if simd_count == 0 || simd_per_cu == 0 {
-                return None;
+                continue;
             }
 
             let cu_count = simd_count / simd_per_cu;
@@ -203,8 +206,8 @@ impl KfdStat {
         for dir_entry in queues_dir {
             let Ok(dir_entry) = dir_entry else { continue };
             let q_path = dir_entry.path();
-            let Ok(q_gpu_id) = fs::read_to_string(q_path.join("gpuid")) else { return false };
-            let Ok(q_gpu_id) = q_gpu_id.parse::<u32>() else { continue };
+            let Ok(q_gpu_id) = fs::read_to_string(q_path.join("gpuid")) else { continue };
+            let Ok(q_gpu_id) = q_gpu_id.trim().parse::<u32>() else { continue };
 
             if q_gpu_id == gpu_id {
                 return true;
