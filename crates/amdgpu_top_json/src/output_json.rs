@@ -234,10 +234,15 @@ impl OutputJson for FdInfoStat {
         for pu in &self.proc_usage {
             m.insert(
                 format!("{}", pu.pid),
+                // duplicate, but keep this code for compatibility
+                // commit: d1a8a003544b0644591192e2007b64bb80304471
                 json!({
                     "name": pu.name,
                     "usage": pu.usage_json(has_vcn, has_vcn_unified, has_vpe),
                 }),
+                /*
+                pu.usage_json(has_vcn, has_vcn_unified, has_vpe),
+                */
             );
         }
 
