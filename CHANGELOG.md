@@ -1,4 +1,76 @@
 # Changelog
+## 0.11.5 (2026-05-19)
+ * fix fd leak (#163)
+ * update libdrm_amdgpu_sys
+
+### TUI
+ * change the background color in dark mode
+
+### JSON
+ * fix average_dram_writes (#161)
+
+## 0.11.4 (2026-04-23)
+ * fix memory leak of pre_proc_usage_map
+ * remove pre proc usage from the hashmap if the process has already exited, or if ids_count is 0
+ * improve FdInfoStat::{get_cpu_time,get_proc_usage}
+ * fix compared values for fdinfo sorting
+ * remove duplicate read for power_cap
+ * update dependencies
+
+### TUI
+ * fix the case of selected device is suspended
+ * use GTT sort when VRAM sort type is selected on APU
+
+### GUI
+ * update plot data in data thread
+
+## 0.11.3 (2026-03-30)
+ * support `--json` with `-p` option
+ * update firmware info
+
+### XDNA
+ * add get_xdna_resource_info
+ * update bindings
+
+### TUI
+ * specify 24-bit color (#151)
+
+### GUI
+ * double the CPU plot height when APU has 8 or more cores (#155)
+
+### JSON
+ * add NpuMetrics
+ * update GpuMetrics for gpu_metrics_v3_0 and XDNA NPU
+
+## 0.11.2 (2026-02-05)
+ * update dependencies
+
+## 0.11.1 (2026-02-05)
+ * add `--single-gui` option
+ * persist GUI mode
+ * fix gfx and media activity for Strix Point, Krackan Point and Strix Halo (#139)
+ * improve cpu usage calculation
+ * update kfd process detection logic
+ * improve to_d3hot check logic (#142)
+ * apply input power workaround for SMU v13.0.5 to Granite Ridge only
+ * add support for vcn_busy_percent sysfs
+ * impl has_vcn, has_vcn_unified and has_vpe for AppDeviceInfo
+ * add `max_od_gpu_clk` and `max_od_mem_clk` to AppDeviceInfo
+ * update EXCLUDE_PROC_NAMES
+ * add default feature
+
+### TUI
+ * print throttle_residency_* for gpu_metrics_v3_0
+ * count 0x3000 or later as full-width char
+ * fix xdna fdinfo header
+
+### GUI
+ * persist main tab and info tab
+ * use `GpuMetrics::get_throttle_status_info`
+ * use `max_od_gpu_clk` and `max_od_mem_clk` for Sensors plot
+ * update VCLK/DCLK plot
+ * print throttle_residency_* for gpu_metrics_v3_0
+
 ## 0.11.0 (2025-09-02)
  * fix Appstream metainfo by @malfisya
  * fix the process to get gpu_metrics when resuming from suspended state
