@@ -1,8 +1,10 @@
 use std::fs;
 use std::sync::Arc;
 use std::path::{Path, PathBuf};
+use std::collections::HashMap;
 
 use crate::DevicePath;
+use crate::stat::FdInfoUsage;
 
 const KFD_PROC_DIR: &str = "/sys/class/kfd/kfd/proc/";
 
@@ -232,6 +234,15 @@ impl KfdStat {
             if let Some(v) = k_p.cu_occupancy.calc_usage(self.cu_count) {
                 k_p.cu_occupancy_per = v;
             }
+        }
+    }
+
+    pub fn update_kfd_proc_name(&mut self, pre_proc_usage_map: &HashMap<i32, (FdInfoUsage, f32, Arc<String>)>) {
+        for kfd_proc in self.procs.iter_mut() {
+            let Some((_, _, name)) = pre_proc_usage_map
+                .get(&kfd_proc.pid) else { continue };
+
+            kfd_proc.proc_name = name.clone();
         }
     }
 }

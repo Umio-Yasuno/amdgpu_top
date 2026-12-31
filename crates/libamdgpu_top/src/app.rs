@@ -414,6 +414,10 @@ impl AppAmdgpuTop {
         if self.stat.activity.media.is_none() || self.stat.activity.media == Some(0) {
             self.stat.activity.media = fold_proc_usage.media.try_into().ok();
         }
+
+        if let Some(kfd_stat) = &mut self.kfd_stat {
+            kfd_stat.update_kfd_proc_name(&self.stat.fdinfo.pre_proc_usage_map);
+        }
     }
 
     pub fn update_pc(&mut self) {
@@ -436,13 +440,6 @@ impl AppAmdgpuTop {
     pub fn update_kfd_stat(&mut self) {
         if let Some(kfd_stat) = &mut self.kfd_stat {
             kfd_stat.update();
-
-            for kfd_proc in kfd_stat.procs.iter_mut() {
-                let Some((_, _, name)) = &self.stat.fdinfo.pre_proc_usage_map
-                    .get(&kfd_proc.pid) else { continue };
-
-                kfd_proc.proc_name = name.clone();
-            }
         }
     }
 
