@@ -2919,8 +2919,8 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "libdrm_amdgpu_sys"
-version = "0.9.0"
-source = "git+https://github.com/Umio-Yasuno/libdrm-amdgpu-sys-rs?rev=a6a774648f4e15a2e47c3600c359caeb945c0c48#a6a774648f4e15a2e47c3600c359caeb945c0c48"
+version = "0.10.0"
+source = "git+https://github.com/Umio-Yasuno/libdrm-amdgpu-sys-rs?rev=1a727227008017d6156d75d2b788486d3e62e4fd#1a727227008017d6156d75d2b788486d3e62e4fd"
 dependencies = [
  "libc",
  "libloading",

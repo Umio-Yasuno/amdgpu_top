@@ -16,6 +16,6 @@ libdrm_dynamic_loading = ["libdrm_amdgpu_sys/dynamic_loading"]
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-libdrm_amdgpu_sys = { version = "0.9.0", git = "https://github.com/Umio-Yasuno/libdrm-amdgpu-sys-rs", default-features = false, rev = "a6a774648f4e15a2e47c3600c359caeb945c0c48" }
+libdrm_amdgpu_sys = { version = "0.10.0", git = "https://github.com/Umio-Yasuno/libdrm-amdgpu-sys-rs", default-features = false, rev = "1a727227008017d6156d75d2b788486d3e62e4fd" }
 nix = { version = "0", default-features = false, features = [ "ioctl" ] }
 num_enum = { workspace = true }
