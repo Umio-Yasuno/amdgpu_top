@@ -83,8 +83,11 @@ The tool displays information gathered from performance counters (GRBM, GRBM2), 
 **\-\-drm_info**, **\-\-drm-info**
 :   Dump DRM info. Inspired by https://gitlab.freedesktop.org/emersion/drm_info
 
-**\-\-xdna**
+**\-\-dump\-xdna**, **\-\-xdna**
 :   Dump XDNA NPU info.
+
+**\-\-dump\-kfd**, **\-\-kfd**
+:   Dump AMDKFD info.
 
 **\-\-dark**, **\-\-dark-mode**
 :   Set to the dark mode. (TUI/GUI) (env: AGT_DARK_THEME_MODE)

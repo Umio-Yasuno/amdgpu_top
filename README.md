@@ -42,6 +42,9 @@ amdgpu_top --gui
 # Run SMI mode
 amdgpu_top --smi
 
+# Run TUI mode with the custom color
+AGT_TUI_CUSTOM_COLOR="bg=white,prim=blue" amdgpu_top
+
 # Dump AMDGPU info
 amdgpu_top -d
 
@@ -96,8 +99,10 @@ FLAGS:
    --drm_info, --drm-info
        Dump DRM info.
        Inspired by https://gitlab.freedesktop.org/emersion/drm_info
-   --xdna
+   --dump-xdna, --xdna
        Dump XDNA NPU info.
+   --dump-kfd, --kfd
+       Dump AMDKFD info.
    --dark, --dark-mode
        Set to the dark mode. (TUI/GUI) (env: AGT_DARK_THEME_MODE)
    --light, --light-mode
