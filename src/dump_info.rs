@@ -14,6 +14,7 @@ use libamdgpu_top::{
     AppDeviceInfo,
     // DeviceHandle,
     DevicePath,
+    stat,
     stat::Sensors,
 };
 use crate::{OptDumpMode, drm_info};
@@ -45,26 +46,28 @@ pub fn dump_kfd(title: &str, device_path_list: &[DevicePath]) {
         println!("ROCm Version: {ver}");
     }
 
-    let mut vec_kfd_stat: Vec<libamdgpu_top::stat::KfdStat> = Vec::new();
+    let mut vec_kfd_stat: Vec<(DevicePath, stat::KfdStat)> = Vec::new();
     for device_path in device_path_list {
-        let mut kfd_stat = libamdgpu_top::stat::KfdStat::from_device_path(device_path).unwrap();
+        let mut kfd_stat = stat::KfdStat::from_device_path(device_path).unwrap();
         kfd_stat.update();
 
-        vec_kfd_stat.push(kfd_stat);
+        vec_kfd_stat.push((device_path.clone(), kfd_stat));
     }
 
     for _i in 0..10 {
-        for kfd_stat in vec_kfd_stat.iter_mut() {
+        for (_, kfd_stat) in vec_kfd_stat.iter_mut() {
             kfd_stat.update_kfd_proc_cu_occupancy();
         }
 
-        std::thread::sleep(std::time::Duration::from_millis(100));
+        std::thread::sleep(Duration::from_millis(100));
     }
 
-    for kfd_stat in vec_kfd_stat.iter_mut() {
+    for (device_path, kfd_stat) in vec_kfd_stat.iter_mut() {
         kfd_stat.calc_cu_occupancy_percent();
 
+        println!("{device_path:#?}");
         println!("{kfd_stat:#?}");
+        println!();
     }
 }
 
