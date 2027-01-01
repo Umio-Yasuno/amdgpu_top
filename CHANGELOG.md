@@ -1,4 +1,66 @@
 # Changelog
+## Unreleased
+ * add KFD stat
+ * add `--keep-active` option
+ * add `AGT_NO_PC` env var
+ * support `AGT_DARK_THEME_MODE` and `AGT_LIGHT_THEME_MODE` env vars
+ * support `AGT_TUI_HIDE_FDINFO` env var
+ * support `drm_{total,shared,resident,purgeable}_{cpu,vram,gtt}` fdinfo keys
+ * improve proc_info
+ * display process name with invalid UTF-8
+ * fix GpuActivity for VanGogh APU
+ * clear GpuActivity to None during d3hot migration
+ * remove `AGT_NO_DROP` env var
+ * add `device_keep_active` field to AppAmdgpuTop
+    * prevent spikes caused by monitoring when rendering the GUI mode on a dGPU
+ * disable dynamic_no_pc when device_keep_active is true
+ * remove dump pp_table mode
+ * deprecate JSON FIFO mode
+ * remove AppImage build
+ * update libdrm_amdgpu_sys
+ * update dependencies
+ * add CONTRIBUTING.md
+ * add README.md for libamdgpu_top
+ * fix KfdStat GPU detection
+ * accept "true" as well as "1" for boolean env vars
+ * remove fd field from DevicePath
+
+### XDNA
+ * add max clock and max tops info
+ * skip XDNA device if fdinfo is not supported (#158, #162)
+ * support `drm-engine-amdxdna_accel_driver` fdinfo key
+ * remove fd field from DevicePath
+
+### TUI
+ * add KFD view
+ * display NPU stat using NpuMetrics
+ * display XDNA NPU max clock and max tops info
+ * add `--tui-default-color` option
+ * add `--tui-custom-color` option (#173)
+ * display the custom color error message in a dialog
+ * trim key-value string for custom color
+ * minor improve Color::parse error message
+ * remove avg_activity from gpu_metrics_v3_x
+ * merge amdgpu_top-tui.desktop into amdgpu_top.desktop (#174)
+
+### SMI
+ * add KFD view
+ * add NPU info
+ * add VDDNB (SoC Voltage)
+ * update GTT label
+
+### GUI
+ * add Kfd stat
+ * add XDNA NPU max clock and max tops info
+ * use arc_swap crate
+ * update eframe, wgpu, egui_plot
+
+### JSON
+ * add Kfd stat
+ * add timestamp with jiff (RFC 3339, ISO 8601) (#164)
+ * fix average_ipu_writes
+ * add comment for compatibility
+
 ## 0.11.5 (2026-05-19)
  * fix fd leak (#163)
  * update libdrm_amdgpu_sys
