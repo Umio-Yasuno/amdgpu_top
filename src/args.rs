@@ -119,7 +119,7 @@ const HELP_MSG: &str = concat!(
     "   --drm_info, --drm-info\n",
     "       Dump DRM info.\n",
     "       Inspired by https://gitlab.freedesktop.org/emersion/drm_info\n",
-    "   --xdna\n",
+    "   --dump-xdna, --xdna\n",
     "       Dump XDNA NPU info.\n",
     "   --dump-kfd, --kfd\n",
     "       Dump AMDKFD info.\n",
@@ -432,7 +432,7 @@ impl MainOpt {
                 "--hide-fdinfo" => opt.hide_fdinfo = true,
                 "--gl" | "--opengl" => opt.wgpu_backend = GuiWgpuBackend::Gl,
                 "--vk" | "--vulkan" => opt.wgpu_backend = GuiWgpuBackend::Vulkan,
-                "--xdna" => {
+                "--dump-xdna" | "--xdna" => {
                     opt.dump_mode = DumpMode::Xdna;
                 },
                 "--dump-kfd" | "--kfd" => {
