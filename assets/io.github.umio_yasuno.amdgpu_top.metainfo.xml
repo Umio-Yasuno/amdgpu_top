@@ -42,6 +42,73 @@
   </screenshots>
 
   <releases>
+    <release version="0.12.0" date="2027-01-01">
+      <description>
+        <p>Changelog</p>
+        <ul>
+          <li>add KFD stat</li>
+          <li>add `--keep-active` option</li>
+          <li>add `AGT_NO_PC` env var</li>
+          <li>support `AGT_DARK_THEME_MODE` and `AGT_LIGHT_THEME_MODE` env vars</li>
+          <li>support `AGT_TUI_HIDE_FDINFO` env var</li>
+          <li>support `drm_{total,shared,resident,purgeable}_{cpu,vram,gtt}` fdinfo keys</li>
+          <li>improve proc_info</li>
+          <li>display process name with invalid UTF-8</li>
+          <li>fix GpuActivity for VanGogh APU</li>
+          <li>clear GpuActivity to None during d3hot migration</li>
+          <li>remove `AGT_NO_DROP` env var</li>
+          <li>add `device_keep_active` field to AppAmdgpuTop</li>
+          <li>prevent spikes caused by monitoring when rendering the GUI mode on a dGPU</li>
+          <li>disable dynamic_no_pc when device_keep_active is true</li>
+          <li>remove dump pp_table mode</li>
+          <li>deprecate JSON FIFO mode</li>
+          <li>remove AppImage build</li>
+          <li>update libdrm_amdgpu_sys</li>
+          <li>update dependencies</li>
+          <li>add CONTRIBUTING.md</li>
+          <li>add README.md for libamdgpu_top</li>
+          <li>fix KfdStat GPU detection</li>
+          <li>accept "true" as well as "1" for boolean env vars</li>
+        </ul>
+        <ul>
+          <li>xdna: add max clock and max tops info</li>
+          <li>xdna: skip XDNA device if fdinfo is not supported (#158, #162)</li>
+          <li>xdna: support `drm-engine-amdxdna_accel_driver` fdinfo key</li>
+          <li>xdna: remove fd field from DevicePath</li>
+        </ul>
+        <ul>
+          <li>tui: add KFD view</li>
+          <li>tui: display NPU stat using NpuMetrics</li>
+          <li>tui: display XDNA NPU max clock and max tops info</li>
+          <li>tui: add `--tui-default-color` option</li>
+          <li>tui: add `--tui-custom-color` option (#173)</li>
+          <li>tui: display the custom color error message in a dialog</li>
+          <li>tui: trim key-value string for custom color</li>
+          <li>tui: minor improve Color::parse error message</li>
+          <li>tui: remove avg_activity from gpu_metrics_v3_x</li>
+          <li>tui: merge amdgpu_top-tui.desktop into amdgpu_top.desktop (#174)</li>
+        </ul>
+        <ul>
+          <li>smi: add KFD view</li>
+          <li>smi: add NPU info</li>
+          <li>smi: add VDDNB (SoC Voltage)</li>
+          <li>smi: update GTT label</li>
+        </ul>
+        <ul>
+          <li>gui: add Kfd stat</li>
+          <li>gui: add XDNA NPU max clock and max tops info</li>
+          <li>gui: use arc_swap crate</li>
+          <li>gui: update eframe, wgpu, egui_plot</li>
+        </ul>
+        <ul>
+          <li>json: add Kfd stat</li>
+          <li>json: add timestamp with jiff (RFC 3339, ISO 8601) (#164)</li>
+          <li>json: fix average_ipu_writes</li>
+          <li>json: add comment for compatibility</li>
+        </ul>
+      </description>
+      <url>https://github.com/Umio-Yasuno/amdgpu_top/releases/tag/v0.12.0</url>
+    </release>
     <release version="0.11.5" date="2026-05-19">
       <description>
         <p>Changelog</p>
