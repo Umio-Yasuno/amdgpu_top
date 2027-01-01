@@ -121,6 +121,8 @@ const HELP_MSG: &str = concat!(
     "       Inspired by https://gitlab.freedesktop.org/emersion/drm_info\n",
     "   --xdna\n",
     "       Dump XDNA NPU info.\n",
+    "   --dump-kfd, --kfd\n",
+    "       Dump AMDKFD info.\n",
     "   --dark, --dark-mode\n",
     "       Set to the dark mode. (TUI/GUI) (env: AGT_DARK_THEME_MODE)\n",
     "   --light, --light-mode\n",
